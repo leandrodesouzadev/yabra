@@ -18,6 +18,7 @@ from yabra.doc.exc import InvalidDocumentError
         {"doc": b"12.ABC.345/01DE-35", "expected": "12ABC34501DE35"},
         {"doc": "12ABC34501DE35", "expected": "12ABC34501DE35"},
         {"doc": b"12ABC34501DE35", "expected": "12ABC34501DE35"},
+        {"doc": "12abc34501de35", "expected": "12ABC34501DE35"},
     ],
 )
 def test_cnpj_validated_value_when_valid_cnpj(params: dict[str, Any]) -> None:

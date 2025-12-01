@@ -111,7 +111,7 @@ class Mod11CheckDigitDoc(BaseDoc):
                 "message": "Documento inválido: Os dígitos verificadores não coincidem",
                 "extra": {"calculated": digits_to_check, "received": digits},
             }
-        return {"ok": True, "value": digits}
+        return {"ok": True, "value": digits.upper()}
 
     def parse_raw_value(self) -> str | None:
         if isinstance(self.raw_value, str):
