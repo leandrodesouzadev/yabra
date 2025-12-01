@@ -63,3 +63,48 @@ def test_cnpj_validated_value_when_using_legacy_specification() -> None:
         LegacyCNPJ("12.ABC.345/01DE-35").validated_value()
 
     assert exc_info.value.result["violation"] == "INVALID_LENGTH"
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"doc": "83612243000108", "expected": "83.612.243/0001-08"},
+        {"doc": "83.612.243/0001-08", "expected": "83.612.243/0001-08"},
+    ],
+)
+def test_cnpj_masked_value(params: dict[str, str]) -> None:
+    assert CNPJ(params["doc"]).masked_value() == params["expected"]
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {
+            "doc": "83612243000108",
+            "mask": None,  # The default mask (None is the default arg)
+            "expected": "83.XXX.243/XXXX-08",
+        },
+        {
+            "doc": "83612243000108",
+            "mask": "",  # The default mask (Empty is considered default)
+            "expected": "83.XXX.243/XXXX-08",
+        },
+        {
+            "doc": "83612243000108",
+            "mask": "XX.{1}.XXX/{3}-XX",  # A user provided mask with placeholders
+            "expected": "XX.612.XXX/0001-XX",
+        },
+        {
+            "doc": "83612243000108",
+            "mask": "XX.XXX.XXX/XXXX-XX",  # A user provided mask with no placeholders
+            "expected": "XX.XXX.XXX/XXXX-XX",
+        },
+        {
+            "doc": "83612243000108",
+            "mask": "{0}.@@@.XXX/{3}-@@",  # A user provided mask with different placeholders chars
+            "expected": "83.@@@.XXX/0001-@@",
+        },
+    ],
+)
+def test_cnpj_filtered_value(params: dict[str, str]) -> None:
+    assert CNPJ(params["doc"]).filtered_value(mask=params["mask"]) == params["expected"]

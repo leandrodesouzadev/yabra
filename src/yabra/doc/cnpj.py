@@ -37,3 +37,12 @@ class NumericCNPJSpecification(AlphaNumericCNPJSpecification):
 
 class CNPJ(Mod11CheckDigitDoc):
     spec = AlphaNumericCNPJSpecification
+
+    def masked_value(self) -> str:
+        cnpj = self.validated_value()
+        return f"{cnpj[:2]}.{cnpj[2:5]}.{cnpj[5:8]}/{cnpj[8:12]}-{cnpj[12:14]}"
+
+    def filtered_value(self, mask: str | None = None) -> str:
+        mask = mask or "{0}.XXX.{2}/XXXX-{4}"
+        cnpj = self.validated_value()
+        return mask.format(*[cnpj[:2], cnpj[2:5], cnpj[5:8], cnpj[8:12], cnpj[12:14]])

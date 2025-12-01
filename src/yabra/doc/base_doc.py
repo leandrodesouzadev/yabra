@@ -37,6 +37,12 @@ class BaseDoc(abc.ABC):
     def raise_invalid_document_error(self, result: types.PerformValidationErrorResult) -> Never:
         raise InvalidDocumentError(result)
 
+    @abc.abstractmethod
+    def masked_value(self) -> str: ...
+
+    @abc.abstractmethod
+    def filtered_value(self, mask: str | None = None) -> str: ...
+
 
 class DocumentSpecification(Protocol):
     MAX_LENGTH: int

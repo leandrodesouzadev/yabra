@@ -66,3 +66,48 @@ def test_cpf_repeated_digits(doc: str) -> None:
         spec = CustomCPFSpec
 
     CustomCPF(doc).validated_value()
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"doc": "33429493331", "expected": "334.294.933-31"},
+        {"doc": "334.294.933-31", "expected": "334.294.933-31"},
+    ],
+)
+def test_cpf_masked_value(params: dict[str, str]) -> None:
+    assert CPF(params["doc"]).masked_value() == params["expected"]
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {
+            "doc": "33429493331",
+            "mask": None,  # The default mask (None is the default arg)
+            "expected": "334.XXX.XXX-31",
+        },
+        {
+            "doc": "33429493331",
+            "mask": "",  # The default mask (Empty is considered default)
+            "expected": "334.XXX.XXX-31",
+        },
+        {
+            "doc": "33429493331",
+            "mask": "XXX.{1}.{2}-XX",  # A user provided mask with placeholders
+            "expected": "XXX.294.933-XX",
+        },
+        {
+            "doc": "33429493331",
+            "mask": "XXX.XXX.XXX-XX",  # A user provided mask with no placeholders
+            "expected": "XXX.XXX.XXX-XX",
+        },
+        {
+            "doc": "33429493331",
+            "mask": "{0}.@@@.XXX-{3}",  # A user provided mask with different placeholders chars
+            "expected": "334.@@@.XXX-31",
+        },
+    ],
+)
+def test_cpf_filtered_value(params: dict[str, str]) -> None:
+    assert CPF(params["doc"]).filtered_value(mask=params["mask"]) == params["expected"]
