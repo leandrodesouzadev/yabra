@@ -2,7 +2,7 @@ import string
 
 import pytest
 
-from yabra.doc.cpf import CPF, CPFSpec
+from yabra.doc.cpf import CPF, CPFSpecification
 from yabra.doc.exc import InvalidDocumentError
 
 
@@ -16,7 +16,7 @@ from yabra.doc.exc import InvalidDocumentError
         {"doc": b"334.294.933-31", "expected": "33429493331"},
     ],
 )
-def test_cpf_validated_value_when_valid_cpf(params):
+def test_cpf_validated_value_when_valid_cpf(params: dict[str, str]) -> None:
     cpf_obj = CPF(params["doc"])
     primitive = cpf_obj.validated_value()
     assert primitive == params["expected"]
@@ -38,7 +38,7 @@ def test_cpf_validated_value_when_valid_cpf(params):
         {"doc": "33429493330", "violation": "INVALID_CHECK_DIGIT"},
     ],
 )
-def test_cpf_validated_value_when_invalid_cpf(params):
+def test_cpf_validated_value_when_invalid_cpf(params: dict[str, str]) -> None:
     cpf_obj = CPF(params["doc"])
     with pytest.raises(InvalidDocumentError) as exc_info:
         cpf_obj.validated_value()
@@ -47,16 +47,19 @@ def test_cpf_validated_value_when_invalid_cpf(params):
 
 
 @pytest.mark.parametrize("doc", [digit * 11 for digit in string.digits])
-def test_cpf_repeated_digits(doc):
+def test_cpf_repeated_digits(doc: str) -> None:
     # first test the default behavior, repeated digits not allowed
     assert CPF.spec.REPEATED_DIGITS_ALLOWED is False
     with pytest.raises(InvalidDocumentError) as exc_info:
         CPF(doc).validated_value()
 
-    assert exc_info.value.result["message"] == "CPF com números repetidos não são permitidos"
+    assert (
+        exc_info.value.result["message"]
+        == "Documento inválido: Documento com números repetidos não é permitido"
+    )
 
     # Now test when a custom spec is set, allowing repeated digits
-    class CustomCPFSpec(CPFSpec):
+    class CustomCPFSpec(CPFSpecification):
         REPEATED_DIGITS_ALLOWED = True
 
     class CustomCPF(CPF):

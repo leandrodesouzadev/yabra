@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 
 from yabra.doc.cnpj import CNPJ
@@ -12,9 +14,13 @@ from yabra.doc.exc import InvalidDocumentError
         {"doc": 83_612_243_0001_08, "expected": "83612243000108"},
         {"doc": b"83612243000108", "expected": "83612243000108"},
         {"doc": b"83.612.243/0001-08", "expected": "83612243000108"},
+        {"doc": "12.ABC.345/01DE-35", "expected": "12ABC34501DE35"},
+        {"doc": b"12.ABC.345/01DE-35", "expected": "12ABC34501DE35"},
+        {"doc": "12ABC34501DE35", "expected": "12ABC34501DE35"},
+        {"doc": b"12ABC34501DE35", "expected": "12ABC34501DE35"},
     ],
 )
-def test_cnpj_validated_value_when_valid_cnpj(params):
+def test_cnpj_validated_value_when_valid_cnpj(params: dict[str, Any]) -> None:
     value = CNPJ(params["doc"]).validated_value()
     assert value == params["expected"]
 
@@ -37,7 +43,7 @@ def test_cnpj_validated_value_when_valid_cnpj(params):
         {"doc": "83612243000199", "violation": "INVALID_CHECK_DIGIT"},
     ],
 )
-def test_cnpj_validated_value_when_invalid_cnpj(params):
+def test_cnpj_validated_value_when_invalid_cnpj(params: dict[str, Any]) -> None:
     with pytest.raises(InvalidDocumentError) as exc_info:
         CNPJ(params["doc"]).validated_value()
 
