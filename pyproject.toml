@@ -1,0 +1,32 @@
+[project]
+name = "yabra"
+version = "0.1.0"
+description = "Yet Another Brazilian library"
+readme = "README.md"
+authors = [
+    { name = "Leandro de Souza", email = "leandrodesouzadev@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.8.22,<0.9.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.18.2",
+    "pytest>=9.0.1",
+    "ruff>=0.14.6",
+]
+
+[tool.ruff]
+line-length = 100
+
+
+[tool.mypy]
+strict = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_calls = true
+disallow_any_generics = true
