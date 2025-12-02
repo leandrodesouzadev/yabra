@@ -2,15 +2,16 @@ import itertools
 import re
 from collections.abc import Iterable
 
-from yabra.doc.base_doc import DocumentSpecification, Mod11CheckDigitDoc
+from yabra.doc.base_doc import BaseDoc, Mod11CheckDigitsSpecification
 
 
-class AlphaNumericCNPJSpecification(DocumentSpecification):
+class AlphaNumericCNPJSpecification(Mod11CheckDigitsSpecification):
     """Alpha-numeric CNPJ specification, validates both numeric and alpha-numeric documents"""
 
     MAX_LENGTH = 14
     NUM_OF_CHECK_DIGITS = 2
     VALID_DIGITS_RE = re.compile(r"[^A-Za-z0-9]")
+    DEFAULT_FILTERED_VALUE_MASK = "{0}.***.{2}/****-{4}"
 
     @staticmethod
     def digit_value_for_check_digit(digit: str) -> int:
@@ -35,7 +36,7 @@ class NumericCNPJSpecification(AlphaNumericCNPJSpecification):
         return int(digit)
 
 
-class CNPJ(Mod11CheckDigitDoc):
+class CNPJ(BaseDoc):
     spec = AlphaNumericCNPJSpecification
 
     def masked_value(self) -> str:
@@ -43,6 +44,6 @@ class CNPJ(Mod11CheckDigitDoc):
         return f"{cnpj[:2]}.{cnpj[2:5]}.{cnpj[5:8]}/{cnpj[8:12]}-{cnpj[12:14]}"
 
     def filtered_value(self, mask: str | None = None) -> str:
-        mask = mask or "{0}.XXX.{2}/XXXX-{4}"
+        mask = mask or self.spec.DEFAULT_FILTERED_VALUE_MASK
         cnpj = self.validated_value()
         return mask.format(*[cnpj[:2], cnpj[2:5], cnpj[5:8], cnpj[8:12], cnpj[12:14]])

@@ -85,12 +85,12 @@ def test_cpf_masked_value(params: dict[str, str]) -> None:
         {
             "doc": "33429493331",
             "mask": None,  # The default mask (None is the default arg)
-            "expected": "334.XXX.XXX-31",
+            "expected": "334.***.***-31",
         },
         {
             "doc": "33429493331",
             "mask": "",  # The default mask (Empty is considered default)
-            "expected": "334.XXX.XXX-31",
+            "expected": "334.***.***-31",
         },
         {
             "doc": "33429493331",

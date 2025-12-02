@@ -83,17 +83,17 @@ def test_cnpj_masked_value(params: dict[str, str]) -> None:
         {
             "doc": "83612243000108",
             "mask": None,  # The default mask (None is the default arg)
-            "expected": "83.XXX.243/XXXX-08",
+            "expected": "83.***.243/****-08",
         },
         {
             "doc": "83612243000108",
             "mask": "",  # The default mask (Empty is considered default)
-            "expected": "83.XXX.243/XXXX-08",
+            "expected": "83.***.243/****-08",
         },
         {
             "doc": "83612243000108",
-            "mask": "XX.{1}.XXX/{3}-XX",  # A user provided mask with placeholders
-            "expected": "XX.612.XXX/0001-XX",
+            "mask": "**.{1}.***/{3}-**",  # A user provided mask with placeholders
+            "expected": "**.612.***/0001-**",
         },
         {
             "doc": "83612243000108",
