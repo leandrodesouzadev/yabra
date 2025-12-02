@@ -28,7 +28,7 @@ class DocumentSpecification(abc.ABC):
 
     @classmethod
     def calculate_document_number(cls, digits: str) -> str:
-        digits_to_check = digits[: -cls.NUM_OF_CHECK_DIGITS]
+        digits_to_check = digits[: cls.MAX_LENGTH - cls.NUM_OF_CHECK_DIGITS]
         for _ in range(cls.NUM_OF_CHECK_DIGITS):
             digits_to_check += cls.calculate_next_check_digit(digits_to_check)
 
