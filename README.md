@@ -4,13 +4,19 @@ This package was designed to ease out the handling brazilian documents in python
 Maybe in the future this can also support more usecases for brazilian-like usecases (such as zipcodes).
 
 Currently we support the following document types:
-* CPF
-* CNPJ (numeric and alpha-numeric)
+* [CPF](#cpf)
+* [CNPJ (numeric and alpha-numeric)](#cnpj)
 
 ## Design
 
 Documents are objects that can be created from primitive values such as `string`, `bytes` and even `int` (for the wild users). Why objects? Well, if you ever dealt with python code that handled documents as primitives such as string, you can't be sure if that is a empty string, a invalid document, or anything really. By using a object, you can pass this object around safely knowing that has been validated before.
 
+## Why yabra?
+
+Well, you might be wondering why this was created in the first place, and the answer is that there weren't any such libraries for handling documents in such format, there are options, if you don't know them yet, you should check them out:
+
+* [validate-docbr](https://github.com/alvarofpp/validate-docbr)
+* [pycpfcnpj](https://github.com/matheuscas/pycpfcnpj)
 
 ## Installation
 
@@ -26,7 +32,7 @@ uv add yabra
 
 If you're going to use this package to validate documents only, then there are no external dependencies. We support `python>=3.12`.
 
-If you're going to use this package to also **generate** documents, then you need to install the extra `cli` dependencies, using:
+If you're going to use this package to also [generate documents](#generating-documents), then you need to install the extra `cli` dependencies, using:
 ```sh
 uv add yabra[cli]
 ```
@@ -34,6 +40,25 @@ uv add yabra[cli]
 ## Validating documents
 
 Now that you have the package installed, let's start validating some documents.
+
+## None(null) value note
+
+Since None is not a valid document or something that should be treated as a document, you should handle nullable documents as None, and not as instances of a null document.
+
+```python
+from yabra.doc.cpf import CPF
+
+# Example for handling nullable document, from a unsafe source, such as a API View/Controller
+def a_function_that_might_have_a_nullable_document(primitive_cpf: Any | None) -> None:
+    if primitive_cpf is None:
+        return do_something()
+    # Since the value is not None, then we can create a instance of the CPF
+    # If you create a instance of CPF passing None, it will fail validation
+    cpf_obj = CPF(primitive_cpf)
+    print("Got valid CPF", cpf_obj.validated_value()) # Performs validation
+    do_something_with_expected_cpf(cpf_obj)
+
+```
 
 ### CPF
 
@@ -67,7 +92,7 @@ CPF("12345678900").validated_value()
 # raises InvalidDocumentError("Documento inválido: ...")
 
 CPF("33429493331").validated_value()
-> "33429493331"
+# "33429493331"
 ```
 
 Now that you had a validated value, you can also `mask` it, or `filter` (obsfucate) it. You can use the  `masked_value` and `filtered_value` methods:
@@ -80,24 +105,24 @@ CPF("12345678900").masked_value()
 # raises InvalidDocumentError("Documento inválido: ...")
 
 CPF("33429493331").masked_value()
-> "334.294.933-31"
+# "334.294.933-31"
 
 # Obfuscating a document
 CPF("33429493331").filtered_value()
-> "334.***.***-31"
+# "334.***.***-31"
 
 # Obfuscating a document using a custom mask is also possible
 # The `mask` argument accepts any string that has placeholders for 0, 1, 2, 3
 # where each index is correspoding to a part of the CPF document as if with was masked
 CPF("33429493331").filtered_value(mask="{0}.XXX.XXX-{3}")
-> "334.XXX.XXX-31"
+# "334.XXX.XXX-31"
 
 CPF("33429493331").filtered_value(mask="@@@.{1}.{2}-@@")
-> "@@@.294.933-@@"
+# "@@@.294.933-@@"
 
 # It's also possible to have no placeholders at all
 CPF("33429493331").filtered_value(mask="@@@.XXX.***-@@")
-> "@@@.XXX.***-@@"
+# "@@@.XXX.***-@@"
 ```
 
 If you want to customize the default behavior for validation/filtering check the `Customizing` section.
@@ -135,7 +160,7 @@ CNPJ("83612243000100").validated_value()
 # raises InvalidDocumentError("Documento inválido: ...")
 
 CNPJ("83612243000108").validated_value()
-> "83612243000108"
+# "83612243000108"
 ```
 
 Now that you had a validated value, you can also `mask` it, or `filter` (obsfucate) it. You can use the  `masked_value` and `filtered_value` methods:
@@ -148,24 +173,24 @@ CNPJ("83612243000100").masked_value()
 # raises InvalidDocumentError("Documento inválido: ...")
 
 CNPJ("83612243000108").masked_value()
-> "83.612.243/0001-08"
+# "83.612.243/0001-08"
 
 # Obfuscating a document
 CNPJ("83612243000108").filtered_value()
-> "83.***.243/****-08"
+# "83.***.243/****-08"
 
 # Obfuscating a document using a custom mask is also possible
 # The `mask` argument accepts any string that has placeholders for 0, 1, 2, 3, 4
 # where each index is correspoding to a part of the CNPJ document as if with was masked
 CNPJ("83612243000108").filtered_value(mask="{0}.***.***/{3}-**")
-> "83.***.***/0001-**",
+# "83.***.***/0001-**",
 
 CNPJ("83612243000108").filtered_value(mask="@@.{1}.{2}/@@@@-@@")
-> "@@.612.243/@@@@-@@"
+# "@@.612.243/@@@@-@@"
 
 # It's also possible to have no placeholders at all
 CNPJ("83612243000108").filtered_value(mask="@@.@@@.@@@/@@@@-@@")
-> "@@.@@@.@@@/@@@@-@@"
+# "@@.@@@.@@@/@@@@-@@"
 ```
 
 By default the `CNPJ` class accepts alpha-numeric documents.
@@ -201,6 +226,11 @@ Both `CPF`, and `CNPJ` classes inherit from a `BaseDoc` class, that defines a fe
 
 The `perform_validation` does some checks, based on the `spec` class, that is set per document class.
 So if you want to change the behavior, the `spec` is where you want to change.
+
+### Changing the exception raised for invalid documents
+
+Normally in application code you might have a application-wide exception class, that you might want to use instead of our exception class: `yabra.doc.exc.InvalidDocumentError`. Or maybe you want to change the error messages, or just don't want to import our exception in a lot of different places in your code.
+In order to use your own exception class, you need to override the method `raise_invalid_document_error` on each document subclass. This function receives a `result` parameter, with the type of: yabra.doc.types.`PerformValidationErrorResult`, that's a `TypedDict` containing information about the error. More information about inheriting each document class is provided below. 
 
 ### The `spec` class
 
